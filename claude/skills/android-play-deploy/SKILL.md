@@ -32,6 +32,27 @@ tools/android/play_deploy.py --check --version-code N --version-name X   # nur S
 - Dienstkonto: `~/.android-keystores/play-service-account.json` (mode 600) oder `PLAY_SERVICE_ACCOUNT_JSON` –
   dasselbe wie für die Spiele; Einrichtung in `godot-android-game` § 14.
 
+## Erstveröffentlichung in der Console (Erfahrungen vom 30.11.2026)
+
+- **AAB hochladen**: per `play_deploy.py <aab> --draft` statt im Browser – der Datei-Upload von Claude in Chrome
+  nimmt höchstens 10 MB (Zenit: 16 MB). Danach in der Console den Entwurf bearbeiten, fehlende Release-Notes-Sprachen
+  ergänzen (`<en-US>…</en-US>`; das Skript schreibt nur Sprachen, die der Store-Eintrag beim Upload schon hatte).
+- **Vordergrunddienste**: Die Release-Prüfung meldet „…ob in deiner App Berechtigungen für Dienste im Vordergrund
+  verwendet werden“. Das Formular erscheint nur über den Link **„Zur Erklärung“ in der Release-Prüfung**
+  (`app-content/foreground-services?releaseId=…&trackId=…`); unter „App-Inhalte“ direkt aufgerufen bleibt die Liste
+  leer. Je Typ Aufgabe wählen und den YouTube-Link (nicht gelistet) eintragen.
+- **Preis des Einmalkaufs**: Der Sammelpreis („Preise im Bulk-Verfahren“) schlägt in Ländern mit Preisen inkl. MwSt.
+  die Steuer auf (3,99 € → 4,79 € in DE). Danach die 23 EUR-Länder mit MwSt. einzeln auf den Zielpreis setzen
+  (Belgien … Österreich; Liste in den Zenit-/Messwerk-Notizen); EUR-Länder ohne MwSt. stimmen schon.
+- **Prüfer-Zugang** für Pro: Promo-Code-Aktion (Einmalkauf, 10 Codes, ein Jahr), CSV privat nach
+  `~/.android-keystores/promo-codes/<slug>-review-<datum>.csv` (mode 600), drei Codes plus Einlöseweg in „App-Inhalte →
+  Anmeldedaten“, Haken „uneingeschränkter Zugriff“, Weitergabe an Google-Partner aus.
+- **AdMob-App mit dem Store verknüpfen** geht erst, wenn AdMob die veröffentlichte App in seiner Suche findet –
+  einige Stunden bis einen Tag nach der Freigabe.
+
+Stand 30.11.2026: Funkatlas und Messwerk sind live; Zenit ist eingereicht (Vordergrunddienst-Video
+`https://www.youtube.com/watch?v=gJeUZo8rsWQ`). AdMob-Verknüpfung für alle drei steht noch aus.
+
 ## Release Notes
 
 Höchstens 500 Zeichen je Sprache; jede `de-*`-Sprache des Store-Eintrags bekommt Deutsch, jede `en-*` Englisch.
