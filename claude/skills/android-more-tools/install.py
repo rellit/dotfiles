@@ -3,11 +3,13 @@
 
   python3 ~/.claude/skills/android-more-tools/install.py <project> \
       --namespace de.timhaller.wasserwaage --slug wasserwaage --name Wasserwaage \
-      [--package de.timhaller.wasserwaage.moretools] [--module app] [--test-module app] [--sdk 35 | --jvm-test]
+      [--package de.timhaller.wasserwaage.moretools] [--module app] [--test-module app] [--r-package X]
+      [--sdk 35 | --jvm-test]
 
 Writes (overwrites, so run it again after the templates changed):
   tools/more_tools.py                                       the generator (executable)
-  <module>/src/main/java/<package path>/MoreTools.kt        catalog, links, opening
+  <module>/src/main/java/<package path>/MoreTools.kt        catalog, links, opening, the 7-10 starts rule
+  <module>/src/main/java/<package path>/MoreToolsDialog.kt  the info dialog and MoreToolsPromoHost
   <module>/src/test/java/<package path>/MoreToolsTest.kt    Robolectric test of list and links
                                                             (--jvm-test: plain JUnit + org.json, no Robolectric)
 Source folders named kotlin/ instead of java/ are used when the module has them.
@@ -44,6 +46,8 @@ def main() -> None:
                         "so in multi-module apps with the code in a feature module: app")
     parser.add_argument("--sdk", type=int, help="Robolectric SDK to pin in the test, like the app's other tests")
     parser.add_argument("--jvm-test", action="store_true", help="app without Robolectric: plain JUnit test (needs org.json)")
+    parser.add_argument("--r-package", help="package of the R class with the more_tools_* strings "
+                        "(default: --namespace; the module's namespace when the code is not in app)")
     args = parser.parse_args()
 
     project = args.project.expanduser().resolve()
@@ -62,6 +66,13 @@ def main() -> None:
     main_file.parent.mkdir(parents=True, exist_ok=True)
     main_file.write_text(code)
 
+    dialog = (TEMPLATES / "kotlin/MoreToolsDialog.kt").read_text()
+    dialog = re.sub(r"^package MORETOOLS_PACKAGE.*$", f"package {package}", dialog, count=1, flags=re.M)
+    dialog = re.sub(r"^import APP_R_PACKAGE\.R.*$", f"import {args.r_package or args.namespace}.R", dialog,
+                    count=1, flags=re.M)
+    dialog_file = main_file.parent / "MoreToolsDialog.kt"
+    dialog_file.write_text(dialog)
+
     test = (TEMPLATES / ("kotlin/MoreToolsJvmTest.kt" if args.jvm_test else "kotlin/MoreToolsTest.kt")).read_text()
     test = re.sub(r"^package MORETOOLS_PACKAGE.*$", f"package {package}", test, count=1, flags=re.M)
     test = re.sub(r"^import APP_NAMESPACE\.BuildConfig.*$", f"import {args.namespace}.BuildConfig", test, count=1, flags=re.M)
@@ -75,7 +86,7 @@ def main() -> None:
     test_file.parent.mkdir(parents=True, exist_ok=True)
     test_file.write_text(test)
 
-    for f in (tools, main_file, test_file):
+    for f in (tools, main_file, dialog_file, test_file):
         print(f"wrote {f.relative_to(project)}")
     print(f"next: python3 {tools.relative_to(project)}  (writes app/src/main/assets/more_tools/)")
 

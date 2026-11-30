@@ -1,16 +1,18 @@
 package MORETOOLS_PACKAGE // adjust: same package as MoreTools.kt; SELF_SLUG/SELF_NAME = this app in apps.ts
 
+import java.io.File
+import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 /**
  * "Mehr Tools" (skill android-more-tools) for apps without Robolectric: the generated list read from the
- * source tree and where a tap goes. Needs a real `org.json` as testImplementation (android.jar only has stubs).
+ * source tree, where a tap goes, and the info every 7-10 starts. Needs a real `org.json` as testImplementation
+ * (android.jar only has stubs).
  */
 class MoreToolsTest {
     /** Every rellit tool (kind "app" in apps.ts) – keep in step with the table in the skill android-more-tools. */
@@ -22,15 +24,12 @@ class MoreToolsTest {
         .first { File(it, MoreTools.CATALOG).isFile }
 
     @Test
-    fun bundledListHasTheOtherToolsButNotThisOne() {
+    fun bundledListHasOtherPublishedToolsButNotThisOne() {
         val catalog = MoreTools.parse(File(assets, MoreTools.CATALOG).readText())
         assertEquals("SELF_SLUG", catalog.selfSlug) // adjust: this app's slug in apps.ts
         val names = catalog.tools.map { it.name }
-        assertTrue("missing: ${allTools - selfName - names.toSet()}", names.containsAll(allTools - selfName))
-        assertFalse(selfName in names)
-        // published ones first, so the list starts with what can be installed today
-        val firstUnpublished = catalog.tools.indexOfFirst { !it.published }
-        if (firstUnpublished >= 0) assertTrue(catalog.tools.drop(firstUnpublished).none { it.published })
+        assertTrue(names.isNotEmpty())
+        assertTrue("not a rellit tool: ${names - allTools.toSet()}", (allTools - selfName).containsAll(names))
         for (tool in catalog.tools) {
             assertTrue(tool.tag("de").isNotEmpty())
             assertTrue(tool.description("en").isNotEmpty())
@@ -43,41 +42,43 @@ class MoreToolsTest {
     }
 
     @Test
-    fun publishedToolOpensThePlayStoreWithReferrerThenTheWeb() {
-        val tool = RellitTool("wasserwaage", "de.timhaller.wasserwaage", "Wasserwaage", published = true)
+    fun aToolOpensThePlayStoreWithReferrerThenTheWeb() {
+        val tool = RellitTool("wasserwaage", "de.timhaller.wasserwaage", "Wasserwaage")
         val query = "id=de.timhaller.wasserwaage&referrer=utm_source%3DSELF_SLUG%26utm_medium%3Dmore_tools"
         assertEquals(
             listOf("market://details?$query", "https://play.google.com/store/apps/details?$query"),
-            MoreTools.links(tool, "SELF_SLUG", "de"),
+            MoreTools.links(tool, "SELF_SLUG"),
         )
-    }
-
-    @Test
-    fun unpublishedToolOpensItsProductPageInTheAppLanguage() {
-        val tool = RellitTool(
-            "funkatlas",
-            "de.rellit.funkatlas",
-            "Funkatlas",
-            published = false,
-            web = mapOf("de" to "https://funkatlas.rellit.de", "en" to "https://funkatlas.rellit.de/en"),
-        )
-        assertEquals(listOf("https://funkatlas.rellit.de"), MoreTools.links(tool, "SELF_SLUG", "de"))
-        assertEquals(listOf("https://funkatlas.rellit.de/en"), MoreTools.links(tool, "SELF_SLUG", "en"))
-        assertEquals(listOf("https://funkatlas.rellit.de/en"), MoreTools.links(tool, "SELF_SLUG", "fr"))
     }
 
     @Test
     fun parsesMissingIconAndUnknownFields() {
         val catalog = MoreTools.parse(
             """{"self":{"slug":"SELF_SLUG"},"future":1,"tools":[{"slug":"x","package":"de.rellit.x","name":"X",
-               "tag":{"de":"Etikett"},"description":{"en":"Text"},"published":false,"web":{},"icon":null,
-               "extra":true}]}""",
+               "tag":{"de":"Etikett"},"description":{"en":"Text"},"icon":null,"extra":true}]}""",
         )
         val tool = catalog.tools.single()
         assertNull(tool.icon)
         assertEquals("", tool.tag("en"))
         assertEquals("Etikett", tool.tag("de"))
         assertEquals("Text", tool.description("de"))
-        assertEquals("https://x.rellit.de", tool.web("de"))
+    }
+
+    @Test
+    fun infoComesEverySevenToTenStartsUntilOptedOut() {
+        val random = Random(7)
+        var state = PromoState()
+        val shownAt = mutableListOf<Int>()
+        for (start in 1..200) {
+            val (next, show) = MoreToolsPromo.next(state, random)
+            if (show) shownAt += start
+            state = next
+        }
+        val gaps = listOf(shownAt.first()) + shownAt.zipWithNext { a, b -> b - a }
+        assertTrue("gaps $gaps", gaps.all { it in MoreToolsPromo.MIN_STARTS..MoreToolsPromo.MAX_STARTS })
+        assertTrue(gaps.toSet().size > 1)
+        val optedOut = state.copy(optedOut = true)
+        assertEquals(optedOut to false, MoreToolsPromo.next(optedOut, random))
+        assertFalse(MoreToolsPromo.next(optedOut, random).second)
     }
 }
