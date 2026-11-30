@@ -5,27 +5,30 @@ description: „Mehr Tools“ in Tims nativen Android-Tool-Apps (Kotlin/Compose)
 
 # „Mehr Tools“ in den rellit-Android-Tools
 
-Jede native Tool-App verweist in den Einstellungen auf **alle anderen** rellit-Tools. Vorbild und
-erste Umsetzung: **Zenit** (`~/Entwicklung/zenit`, Commit `67e593d` vom 30.11.2026). Bei
-Unklarheit so machen wie Zenit. Gegenstück für Spiele ist „Mehr Spiele“ (Skill `godot-android-game`
-§ 6a, `tools/more_games.py`) – nicht vermischen: Tools zeigen nur `kind: "app"`, Spiele nur `kind: "game"`.
+Jede native Tool-App verweist auf **alle anderen** rellit-Tools. Seit 30.11.2026 in allen sechs Apps
+eingebaut (Tabelle). Vorbild: **Zenit** (`~/Entwicklung/zenit`, Commit `67e593d`); bei Unklarheit so
+machen wie dort. Gegenstück für Spiele ist „Mehr Spiele“ (Skill `godot-android-game` § 6a,
+`tools/more_games.py`) – nicht vermischen: Tools zeigen nur `kind: "app"`, Spiele nur `kind: "game"`.
 
 ## Die Tools und ihre Pfade (Stand 30.11.2026)
 
-Alle Projekte liegen unter `~/Entwicklung/`. Die Website-Registry ist die einzige Quelle für Name,
-Texte und `published`; diese Tabelle ist nur der Wegweiser.
+Alle Projekte liegen unter `~/Entwicklung/`, alle mit demselben Gerüst (Skill `android-build-tools`):
+`tools/android/build_android.sh` (ruft `tools/more_tools.py` vor den Tests), `version.properties`,
+`keystore.properties(.example)`, Store-Material unter `docs/store/` (Wasserwaage: `dist/store/`, erzeugt).
+Die Website-Registry ist die einzige Quelle für Name, Texte und `published`; diese Tabelle ist der Wegweiser.
 
-| Tool | Slug | Paket | Projektordner | Play-Icon (512 px) | Einstieg für „Mehr Tools“ | Build-Skript | Mehr Tools |
+| Tool | Slug | Paket / Namespace | Ordner | Play-Icon (512 px) | Einstieg → Seite | Test | Commit |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Somnus: Sleep Timer | `somnus` | `de.timhaller.sleeptimer` | `simpleSleepTimer/` | `store_assets/icon/ic_play_store_512.png` | keine Einstellungen-Seite: `ui/screens/MainScreen.kt` (Menü/Overflow) | keins – Gradle direkt, Flavors `ads`/`noads` | offen |
-| factr | `factr` | `de.timhaller.factr` (Namespace `de.timhaller.authenticator`) | `authenticatorPro/` (Multi-Modul) | `assets/icon/factr-play-icon-512.png` | `feature-settings/…/presentation/SettingsScreen.kt` | keins – Gradle direkt | offen |
-| Wasserwaage | `wasserwaage` | `de.timhaller.wasserwaage` | `wasserwaage/` | `dist/store/icon_512.png` | `ui/settings/SettingsScreen.kt` (+ `AboutScreen.kt`) | `tools/android/build_android.sh` | offen |
-| Funkatlas (EN „WiFi Atlas“) | `funkatlas` | `de.rellit.funkatlas` | `funkatlas/` | `docs/store/icon-512.png` | `about/AboutScreen.kt` | `tools/android/build_android.sh` | offen |
-| Messwerk | `messwerk` | `de.rellit.messwerk` | `messwerk/` | `docs/store/icon-512.png` | `screens/AboutScreen.kt` | `tools/android/build_android.sh` | offen |
-| Zenit | `zenit` | `de.rellit.zenit` | `zenit/` | `docs/store/icon-512.png` | `ui/screens/settings/SettingsScreens.kt` → `MoreToolsScreen.kt` | `tools/android/build_android.sh` | **fertig** (`67e593d`) |
+| Somnus: Sleep Timer | `somnus` | `de.timhaller.sleeptimer` | `simpleSleepTimer/` | `docs/store/icon/ic_play_store_512.png` | Hauptbildschirm, Karte „Mehr von rellit“ (`ui/screens/MainScreen.kt`) → `ui/screens/MoreToolsScreen.kt` (ersetzt den Bildschirm, eigener `BackHandler`) | JVM + `org.json` | `624b2bb` |
+| factr | `factr` | `de.timhaller.factr` / `de.timhaller.authenticator` | `authenticatorPro/` (Multi-Modul) | `docs/store/icon/factr-play-icon-512.png` | `:feature-settings` `presentation/SettingsScreen.kt` → Route `settings/more-tools` (`SettingsNavigation.kt`) → `presentation/MoreToolsScreen.kt`; Logik `moretools/MoreTools.kt` | Robolectric in `:app` (Assets!) | `c34da06` |
+| Wasserwaage | `wasserwaage` | `de.timhaller.wasserwaage` | `wasserwaage/` | `dist/store/icon_512.png` | `ui/settings/SettingsScreen.kt` → Route `more_tools` (`ui/App.kt`) → `ui/settings/MoreToolsScreen.kt` | Robolectric, sdk 35 | `a4b4a12` |
+| Funkatlas (EN „WiFi Atlas“) | `funkatlas` | `de.rellit.funkatlas` | `funkatlas/` | `docs/store/icon-512.png` | `about/AboutScreen.kt` → `MainViewModel.openMoreTools` → `about/MoreToolsScreen.kt` | JVM + `org.json`, I: `MoreToolsScreenTest` | `0171f6d` |
+| Messwerk | `messwerk` | `de.rellit.messwerk` | `messwerk/` | `docs/store/icon-512.png` | Sensoren → `screens/AboutScreen.kt` → `screens/SensorsScreen.kt` (Flag) → `screens/MoreToolsScreen.kt` | JVM + `org.json`, I: `MoreToolsScreenTest` | `c0e65f2` |
+| Zenit | `zenit` | `de.rellit.zenit` | `zenit/` | `docs/store/icon-512.png` | `ui/screens/settings/SettingsScreens.kt` → `Route.MORE_TOOLS` → `MoreToolsScreen.kt`; Logik `data/moretools/` | Robolectric + Roborazzi `35-mehr-tools` | `67e593d` |
 
-Kotlin-Pfade relativ zu `app/src/main/java/<namespace als Pfad>/` (factr: Modulpfad angegeben).
-Wird „Mehr Tools“ in einer App eingebaut, hier die Spalte auf „fertig“ setzen und die Datei nennen.
+Kotlin-Pfade relativ zu `app/src/main/java/<namespace als Pfad>/` (factr: `<modul>/src/main/kotlin/…`).
+Funkatlas und Messwerk haben einen Emulator-Ablauf mit eigenem adb-Server (AVD `sleeptest`, Port 5038/5556,
+siehe deren `docs/STATUS.md`) – nie Tims Handy für Instrumented-Tests nehmen.
 
 Weitere Quellen:
 - **Registry**: `~/Entwicklung/rellit.de/packages/theme/src/data/apps.ts` (`kind: "app"`, `published`,
@@ -71,45 +74,52 @@ Weitere Sprachen der App (Somnus: es, fr) ebenfalls übersetzen; die Tool-Texte 
 
 ## Einbau (Dateien)
 
-1. **Generator** unverändert kopieren: `templates/tools/more_tools.py` → `tools/more_tools.py`
-   (`chmod +x`). Er liest `apps.ts`, schreibt `app/src/main/assets/more_tools/catalog.json` und
+1. **Vorlagen kopieren** mit `install.py` (überschreibt, also nach Vorlagen-Änderungen erneut laufen lassen
+   und in allen Apps committen – die Dateien sind überall identisch):
+   ```bash
+   python3 ~/.claude/skills/android-more-tools/install.py <projekt> --namespace <namespace> \
+       --slug <slug> --name <Name> [--package <namespace>.moretools] [--sdk 35 | --jvm-test] \
+       [--module feature-settings --test-module app]
+   python3 <projekt>/tools/more_tools.py
+   ```
+   Schreibt `tools/more_tools.py`, `MoreTools.kt` (Katalog, Links, Öffnen) und `MoreToolsTest.kt`.
+   `--jvm-test` für Apps ohne Robolectric (braucht echtes `org.json` als testImplementation, Version
+   `20240303` wie in Funkatlas/Messwerk); `--sdk` pinnt das Robolectric-SDK wie die übrigen Tests der App.
+   Multi-Modul (factr): Code ins Modul mit den Einstellungen, Test nach `:app`, weil nur dort die Assets liegen.
+2. **Generator**: liest `apps.ts`, schreibt `app/src/main/assets/more_tools/catalog.json` und
    `<slug>.webp` (192 px, aus dem Play-Icon des Tool-Projekts: erste quadratische `*icon*512*.png`
-   bzw. `*play_store*512*.png`, sonst `rellit.de/apps/<slug>/public/icon.webp`). Einmal laufen lassen
-   und die Assets **committen** (Builds ohne rellit.de daneben behalten dann die letzte Liste).
-   Braucht Python 3.10+ mit Pillow – in die README-Voraussetzungen.
-2. **Build**: in `tools/android/build_android.sh` vor den Tests
+   bzw. `*play_store*512*.png`, sonst `rellit.de/apps/<slug>/public/icon.webp`). Assets **committen**
+   (Builds ohne rellit.de daneben behalten dann die letzte Liste). Braucht Python 3.10+ mit Pillow.
+3. **Build**: in `tools/android/build_android.sh` vor den Tests
    ```bash
    step "More tools"
    python3 "$ROOT/tools/more_tools.py" || fail "tools/more_tools.py failed"
    ```
-   Ohne `build_android.sh` (Somnus, factr): vor jedem Release `python3 tools/more_tools.py` laufen lassen
-   und das im Release-Ablauf der App (README/RELEASE_GUIDE) festhalten – oder mit dem Skill
-   `android-build-tools` ein Build-Skript anlegen, wenn Tim das will.
-3. **Logik**: `templates/kotlin/MoreTools.kt` → z. B. `<namespace>/moretools/MoreTools.kt` (factr: in
-   das Modul, das Einstellungen hat, oder `app`). Nur die `package`-Zeile anpassen. Liest JSON mit
-   `org.json` (keine neue Abhängigkeit), liefert `links(tool, selfSlug, lang)` und `openFirst(context, links)`.
-4. **Seite** im Stil der App bauen (Komponenten der App, nicht Material-Standard, wenn sie eigene hat).
-   Referenz: Zenit `app/src/main/java/de/rellit/zenit/ui/screens/settings/MoreToolsScreen.kt`. Icons
-   synchron in `remember` dekodieren (fünf kleine WebP, Screenshot-Tests bleiben stabil). Test-Tags
-   `screen_more_tools`, `tool_<slug>`, `tool_open_<slug>`, Einstiegszeile `settings_more_tools`.
-5. **Öffnen testbar machen**: das Öffnen über die vorhandene Aktions-Schnittstelle der App leiten
-   (Zenit: `AppActions.openLinks(links)`, `MainActivity` ruft `MoreTools.openFirst`, Test-Fake
-   protokolliert `links:<url> <url>`). Hat die App so etwas nicht, ein Lambda `onOpen(List<String>)`
-   in die Seite reichen.
-6. **Route/Navigation** + Titel der Kopfzeile eintragen, Zeile in den Einstellungen.
+4. **Seite** im Stil der App bauen (Komponenten der App, nicht Material-Standard, wenn sie eigene hat) –
+   Vorlagen sind die Seiten der sechs Apps (Tabelle): Material 3 pur → factr/Somnus/Wasserwaage,
+   eigenes Section/Pill-Kit → Funkatlas/Messwerk, eigenes Design-System → Zenit. Icons synchron in
+   `remember` dekodieren (Screenshot-Tests bleiben stabil). Kein Werbebanner auf der Seite. Test-Tags
+   `screen_more_tools`, `tool_<slug>`, `tool_open_<slug>`. Öffnen über einen Parameter
+   `onOpenLinks: ((List<String>) -> Unit)? = null` (Standard `MoreTools.openFirst`) oder die
+   Aktions-Schnittstelle der App (Zenit: `AppActions.openLinks`), damit Tests die Links sehen.
+5. **Einstieg + Navigation**: Abschnitt „Mehr von rellit“ mit Zeile „Mehr Tools“ in den Einstellungen (ohne
+   Einstellungen-Seite: Über-Seite bzw. Hauptbildschirm), Route/Flag, Zurück (Pfeil und System).
+6. **Texte**: die Tabelle oben in alle `values*`-Ordner; Sprachen ohne Tool-Texte (es, fr) bekommen
+   `more_tools_lang` = `en`. Strenge Projekte (factr: ktlint, Lint-Warnungen = Fehler) vor dem Commit mit
+   `ktlintFormat`/`lint` prüfen – die Vorlagen sind ktlint-sauber.
 
 ## Tests und Nachweise
 
-- `templates/kotlin/MoreToolsTest.kt` → `app/src/test/…/moretools/MoreToolsTest.kt`; Platzhalter
-  `MORETOOLS_PACKAGE`, `APP_NAMESPACE`, `SELF_SLUG`, `SELF_NAME` ersetzen. Prüft die gebündelte Liste
-  (alle anderen Tools, nicht die eigene App, Icons 192 px), Links (Store mit Referrer + Web-Rückfall,
-  Produktseite DE/EN) und den Parser. Braucht Robolectric (`org.json`, `BitmapFactory`). Kommt ein Tool
-  dazu, die Liste `allTools` in der Vorlage **und** in jeder App ergänzen.
+- `MoreToolsTest` (von `install.py`): gebündelte Liste (alle anderen Tools, nicht die eigene App, Icons),
+  Links (Store mit Referrer + Web-Rückfall, Produktseite DE/EN) und Parser. Kommt ein Tool dazu,
+  `allTools` in beiden Test-Vorlagen ergänzen und `install.py` in allen Apps erneut laufen lassen.
 - Verhaltenstest: Einstellungen → „Mehr Tools“ → jeden Knopf und jede Karte antippen, erwarteter Aufruf
   = `MoreTools.links(tool, "<slug>", "de")` (aus der Liste gelesen, nicht fest verdrahtet – sonst bricht
   der Test, sobald ein Tool veröffentlicht wird). Vorbild: Zenit
   `BehaviourTest.moreToolsFromSettingsOpenStoreOrWebPage`.
-- Screenshot hell + dunkel (Roborazzi, wenn die App es nutzt), Höhe so, dass alle Karten draufpassen.
+- Screenshot hell + dunkel (Roborazzi, wenn die App es nutzt; sonst `captureToImage` im Robolectric-Test
+  oder Emulator-Screenshot), Höhe so, dass alle Karten draufpassen. Im Emulator ohne Play Store öffnet
+  „Installieren“ Chrome mit play.google.com (logcat: `market://` → result -91, dann Chrome) – richtig so.
 - Doku der App: DECISIONS (Datum, Abschnitt, Grund „Vorgabe Tim“), Abnahme-/Verifikationsliste, falls
   vorhanden, und Gerätecheck: „Installieren“ öffnet die Play-Store-App auf der richtigen Seite,
   „Ansehen“ den Browser mit `<tool>.rellit.de`.

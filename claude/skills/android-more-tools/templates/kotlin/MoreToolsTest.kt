@@ -2,18 +2,18 @@ package MORETOOLS_PACKAGE // adjust: same package as MoreTools.kt; SELF_SLUG/SEL
 
 import android.graphics.BitmapFactory
 import androidx.test.core.app.ApplicationProvider
-import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
 import APP_NAMESPACE.BuildConfig // adjust: the app module's namespace
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /** "Mehr Tools" (DECISIONS.md#more-tools): the generated list in the assets and where a tap goes. */
-@RunWith(AndroidJUnit4::class)
+@RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "de-rDE")
+@Config(qualifiers = "de-rDE") // add sdk = [..] like the app's other Robolectric tests, if it pins one
 class MoreToolsTest {
     /** Every rellit tool (kind "app" in apps.ts) – keep in step with the table in the skill android-more-tools. */
     private val allTools = listOf("Somnus", "factr", "Wasserwaage", "Funkatlas", "Messwerk", "Zenit")
@@ -28,7 +28,8 @@ class MoreToolsTest {
         val names = catalog.tools.map { it.name }
         assertThat(names).containsAtLeastElementsIn(allTools - selfName)
         assertThat(names).doesNotContain(selfName)
-        assertThat(catalog.tools.map { it.packageName }).doesNotContain(BuildConfig.APPLICATION_ID.removeSuffix(".debug"))
+        assertThat(catalog.tools.map { it.packageName })
+            .doesNotContain(BuildConfig.APPLICATION_ID.removeSuffix(".debug"))
         // published ones first, so the list starts with what can be installed today
         val firstUnpublished = catalog.tools.indexOfFirst { !it.published }
         if (firstUnpublished >= 0) assertThat(catalog.tools.drop(firstUnpublished).none { it.published }).isTrue()
@@ -44,16 +45,20 @@ class MoreToolsTest {
     @Test
     fun publishedToolOpensThePlayStoreWithReferrerThenTheWeb() {
         val tool = RellitTool("wasserwaage", "de.timhaller.wasserwaage", "Wasserwaage", published = true)
+        val query = "id=de.timhaller.wasserwaage&referrer=utm_source%3DSELF_SLUG%26utm_medium%3Dmore_tools"
         assertThat(MoreTools.links(tool, "SELF_SLUG", "de")).containsExactly(
-            "market://details?id=de.timhaller.wasserwaage&referrer=utm_source%3Dzenit%26utm_medium%3Dmore_tools",
-            "https://play.google.com/store/apps/details?id=de.timhaller.wasserwaage&referrer=utm_source%3Dzenit%26utm_medium%3Dmore_tools",
+            "market://details?$query",
+            "https://play.google.com/store/apps/details?$query",
         ).inOrder()
     }
 
     @Test
     fun unpublishedToolOpensItsProductPageInTheAppLanguage() {
         val tool = RellitTool(
-            "funkatlas", "de.rellit.funkatlas", "Funkatlas", published = false,
+            "funkatlas",
+            "de.rellit.funkatlas",
+            "Funkatlas",
+            published = false,
             web = mapOf("de" to "https://funkatlas.rellit.de", "en" to "https://funkatlas.rellit.de/en"),
         )
         assertThat(MoreTools.links(tool, "SELF_SLUG", "de")).containsExactly("https://funkatlas.rellit.de")
@@ -65,7 +70,8 @@ class MoreToolsTest {
     fun parsesMissingIconAndUnknownFields() {
         val catalog = MoreTools.parse(
             """{"self":{"slug":"SELF_SLUG"},"future":1,"tools":[{"slug":"x","package":"de.rellit.x","name":"X",
-               "tag":{"de":"Etikett"},"description":{"en":"Text"},"published":false,"web":{},"icon":null,"extra":true}]}""",
+               "tag":{"de":"Etikett"},"description":{"en":"Text"},"published":false,"web":{},"icon":null,
+               "extra":true}]}""",
         )
         val tool = catalog.tools.single()
         assertThat(tool.icon).isNull()

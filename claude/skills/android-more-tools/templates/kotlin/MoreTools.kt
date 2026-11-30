@@ -5,9 +5,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.AssetManager
 import android.graphics.BitmapFactory
-import android.net.Uri
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.core.net.toUri
 import org.json.JSONObject
 
 /**
@@ -79,19 +79,18 @@ object MoreTools {
      * Where a tap on [tool] goes, best first: the Play Store app, then the same page on the web (phones
      * without Play Store); not on Google Play yet: its product page on rellit.de in [lang].
      */
-    fun links(tool: RellitTool, selfSlug: String, lang: String): List<String> =
-        if (tool.published) {
-            val query = "id=${tool.packageName}&referrer=${referrer(selfSlug)}"
-            listOf("market://details?$query", "https://play.google.com/store/apps/details?$query")
-        } else {
-            listOf(tool.web(lang))
-        }
+    fun links(tool: RellitTool, selfSlug: String, lang: String): List<String> = if (tool.published) {
+        val query = "id=${tool.packageName}&referrer=${referrer(selfSlug)}"
+        listOf("market://details?$query", "https://play.google.com/store/apps/details?$query")
+    } else {
+        listOf(tool.web(lang))
+    }
 
     /** Opens the first of [links] something on the phone can show; false if nothing can. */
     fun openFirst(context: Context, links: List<String>): Boolean {
         for (link in links) {
             try {
-                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                context.startActivity(Intent(Intent.ACTION_VIEW, link.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 return true
             } catch (_: ActivityNotFoundException) {
                 // no Play Store or no browser: the next link
