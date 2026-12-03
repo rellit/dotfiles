@@ -182,7 +182,11 @@ Islands, PETRI, Shikaku, Cenote; neue Spiele mit Serie ebenso):
   Gelöst-Dialog eine Geschenkbox (eigenes Bild, nicht die Box eines Shops/Gacha), die hüpft und
   wackelt, darunter „Eine Überraschung für X Tage in Folge! Tippe auf das Geschenk.“ Tipp → Box
   rüttelt (Sound), platzt auf, Inhalt springt auf einem Leuchten heraus, Konfetti, Sound, Vibration,
-  Währung zählt hoch bzw. Name des neuen Stücks.
+  Währung zählt hoch bzw. Name des neuen Stücks. „Weniger Bewegung“ an: Box öffnet sofort, ohne Konfetti.
+  Zahlt die Serie schon beim Start (PETRI: die Tagesprobe hat kein Ende, „spielen reicht“), kommt die
+  Box beim Start des gewerteten Versuchs als Blatt über das Spielfeld.
+- **Ohne Sammelstücke im Spiel** eins nur für Geschenke schaffen, das man sonst nirgends bekommt
+  (PETRI: drei Schalen-Designs, `StarRewards.GIFT_DISHES`; vektorgezeichnete Box `scripts/gift_box.gd`).
 - **Nichts geht verloren**: Inhalt beim Verdienen auswürfeln und speichern (Neustart würfelt nicht neu);
   bezahlt wird beim Tipp, die Animation folgt (App-Ende mitten in der Show kostet nichts). Bleibt die
   Box zu, wartet das Geschenk im Tages-Dialog und eine kleine Box auf dem Tages-Button zeigt es an.
