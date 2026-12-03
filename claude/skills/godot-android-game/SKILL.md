@@ -178,6 +178,13 @@ Islands, PETRI, Shikaku, Cenote; neue Spiele mit Serie ebenso):
   eine bis zwei Tagesbelohnungen), **sehr selten** (≈ 5 %) stattdessen ein Sammelstück, das der Spieler
   noch nicht hat (Gebäck, Gebäude, Skin …; Seltenheit wie im Spiel üblich gewichtet). Nichts mehr zu
   holen → die höchste Währungsmenge.
+- **Es muss zum Spiel passen – nichts Neues erfinden, wo es Helfer gibt** (Tim, 03.12.2026 bei Cenote:
+  „das muss ja zum Spiel passen … neue brauchen wir nicht“): Hat das Spiel Helfer/Booster/Joker
+  (Cenote: die drei Opfergaben Sonnenscheibe, Quetzalfeder, Donnerkeil), gibt die Kiste selten (≈ 10 %)
+  **1, 2 oder 3 davon** statt Währung (weniger häufiger; Sorte je Stück zufällig) – keine neuen
+  Sammelstücke, Reliquien o. Ä. Zahlen in die Balance-Datei (Cenote `[gift]` in `config/balance.cfg`:
+  `coins_min/max/step`, `offering_chance`, `offerings_max`). Eigenes Geschenk-Bild darf trotzdem sein
+  (Cenote: Schatzkiste `scripts/ui/treasure_chest.gd`, `assets/sprites/treasure_256.png`).
 - **Feiern mit Extra-Tipp**: Das Geschenk öffnet sich nicht von selbst. Nach dem Lösen steht im
   Gelöst-Dialog eine Geschenkbox (eigenes Bild, nicht die Box eines Shops/Gacha), die hüpft und
   wackelt, darunter „Eine Überraschung für X Tage in Folge! Tippe auf das Geschenk.“ Tipp → Box
@@ -185,18 +192,23 @@ Islands, PETRI, Shikaku, Cenote; neue Spiele mit Serie ebenso):
   Währung zählt hoch bzw. Name des neuen Stücks. „Weniger Bewegung“ an: Box öffnet sofort, ohne Konfetti.
   Zahlt die Serie schon beim Start (PETRI: die Tagesprobe hat kein Ende, „spielen reicht“), kommt die
   Box beim Start des gewerteten Versuchs als Blatt über das Spielfeld.
-- **Ohne Sammelstücke im Spiel** eins nur für Geschenke schaffen, das man sonst nirgends bekommt
-  (PETRI: drei Schalen-Designs, `StarRewards.GIFT_DISHES`; vektorgezeichnete Box `scripts/gift_box.gd`).
+- **Weder Sammelstücke noch Helfer im Spiel**: erst dann eins nur für Geschenke schaffen, das man sonst
+  nirgends bekommt (PETRI: drei Schalen-Designs, `StarRewards.GIFT_DISHES`; vektorgezeichnete Box
+  `scripts/gift_box.gd`). Vorher fragen, ob es ins Spiel passt.
+- **Würfeln ohne Spiel-Zufall**: Hängen Level oder Tagesrätsel an einem festen Zufallsgenerator (Cenote:
+  1:1-Port mit Referenzdaten), würfelt die Kiste mit einem eigenen `RandomNumberGenerator`.
 - **Nichts geht verloren**: Inhalt beim Verdienen auswürfeln und speichern (Neustart würfelt nicht neu);
   bezahlt wird beim Tipp, die Animation folgt (App-Ende mitten in der Show kostet nichts). Bleibt die
   Box zu, wartet das Geschenk im Tages-Dialog und eine kleine Box auf dem Tages-Button zeigt es an.
   Mehrere Geschenke nacheinander öffnen. Ein Sammelstück, das inzwischen besessen wird, tauschen.
   Gibt es Spielstand-Zusammenführung: geöffnete Tage mitspeichern, damit nichts doppelt kommt.
-- **Vorschau**: Zeitstrahl/Kalender markiert Tage mit Geschenk (kleine Box), der Tages-Dialog sagt
+- **Vorschau**: Zeitstrahl/Kalender markiert Tage mit Geschenk (kleine Box; wird ein Monatskalender zu
+  unruhig, nur verdiente Kisten und die nächste, wie Cenote), der Tages-Dialog sagt
   „Das heutige Rätsel bringt ein Überraschungsgeschenk!“ bzw. „Nächstes … in N Tagen“. How to play
   und Changelog nennen es.
 - **Tests**: Geschenktage 3, 5, 7, 9; nicht an 1, 2, 4; Speichern/Laden eines ungeöffneten Geschenks;
-  Tipp zahlt genau einmal; Sammelstück-Fall; Ablauf durch die echte Szene.
+  Tipp zahlt genau einmal; Sammelstück- bzw. Helfer-Fall (Verteilung grob prüfen); Ablauf durch die
+  echte Szene (Tipp als `InputEventScreenTouch`, mit `emulate_touch_from_mouse` zählt Maus nicht).
 
 ## 6c. Erinnerungen an die Tagesserie – Pflicht, wo es eine Serie gibt
 
@@ -247,8 +259,10 @@ Benachrichtigung mit eigenem Icon kam, nächster Tag sofort neu geplant.
 - **Varianten** (PETRI, 03.12.2026): Zahlt die Serie schon beim Start des Tagesversuchs (Sterne und Box
   kommen dort), wird nach dem *Ergebnis* gefragt; wer den Versuch vorher verlässt, auf dem Startscreen.
   Hat das Einstellungs-Blatt Platz, dürfen die zwei Zeilen als eigene Karte direkt darin stehen statt
-  hinter einem Knopf. Zählt das Spiel Tage als `JJJJMMTT`, für `last_day` in Tage seit 1970 umrechnen
-  (`GameController.epoch_day()`), sonst passt es nie zu Javas `today()` und jede Erinnerung kommt.
+  hinter einem Knopf. Zählt das Spiel Tage als `JJJJMMTT` oder `JJJJ-MM-TT`, für `last_day` in Tage seit 1970 umrechnen
+  (`GameController.epoch_day()`), sonst passt es nie zu Javas `today()` und jede Erinnerung kommt (Cenote: `Reminders.day_number()`).
+  Cenote fragt beim Zurück auf den Hauptscreen nach dem ersten gelösten Tagesrätsel, damit die Frage
+  nicht über der Schatzkiste im Gelöst-Dialog liegt.
 
 ## 7. How to play – Pflicht
 
