@@ -167,6 +167,33 @@ Neues Spiel live → in apps.ts `published: true`; die anderen nehmen es beim n�
   Chrome (logcat „Unable to open uri market://…“ ist dort richtig). Godot im Emulator braucht `-gpu host`,
   mit `swiftshader_indirect` bleibt das Bild schwarz.
 
+## 6b. Überraschungsgeschenk der Tages-Serie – Pflicht, wo es eine Serie gibt
+
+Seit 03.12.2026 (Tim: „gilt für alle Spiele“), Vorbild Kawaii Bakery (`GiftBox.gd`, `GameManager`
+Abschnitt „Surprise gifts“). Jedes Spiel mit täglichem Rätsel/Serie (Kawaii Bakery, Sky Bridge
+Islands, PETRI, Shikaku, Cenote; neue Spiele mit Serie ebenso):
+- **Wann**: am 3. und 5. Tag einer Serie, danach jeden zweiten (7, 9, 11 …):
+  `streak >= 3 and (streak - 3) % 2 == 0`. Zusätzlich zur normalen Tagesbelohnung.
+- **Was**: eine zufällige Menge der Spielwährung (Kawaii Bakery 15–60 in 5er-Schritten; Maßstab: etwa
+  eine bis zwei Tagesbelohnungen), **sehr selten** (≈ 5 %) stattdessen ein Sammelstück, das der Spieler
+  noch nicht hat (Gebäck, Gebäude, Skin …; Seltenheit wie im Spiel üblich gewichtet). Nichts mehr zu
+  holen → die höchste Währungsmenge.
+- **Feiern mit Extra-Tipp**: Das Geschenk öffnet sich nicht von selbst. Nach dem Lösen steht im
+  Gelöst-Dialog eine Geschenkbox (eigenes Bild, nicht die Box eines Shops/Gacha), die hüpft und
+  wackelt, darunter „Eine Überraschung für X Tage in Folge! Tippe auf das Geschenk.“ Tipp → Box
+  rüttelt (Sound), platzt auf, Inhalt springt auf einem Leuchten heraus, Konfetti, Sound, Vibration,
+  Währung zählt hoch bzw. Name des neuen Stücks.
+- **Nichts geht verloren**: Inhalt beim Verdienen auswürfeln und speichern (Neustart würfelt nicht neu);
+  bezahlt wird beim Tipp, die Animation folgt (App-Ende mitten in der Show kostet nichts). Bleibt die
+  Box zu, wartet das Geschenk im Tages-Dialog und eine kleine Box auf dem Tages-Button zeigt es an.
+  Mehrere Geschenke nacheinander öffnen. Ein Sammelstück, das inzwischen besessen wird, tauschen.
+  Gibt es Spielstand-Zusammenführung: geöffnete Tage mitspeichern, damit nichts doppelt kommt.
+- **Vorschau**: Zeitstrahl/Kalender markiert Tage mit Geschenk (kleine Box), der Tages-Dialog sagt
+  „Das heutige Rätsel bringt ein Überraschungsgeschenk!“ bzw. „Nächstes … in N Tagen“. How to play
+  und Changelog nennen es.
+- **Tests**: Geschenktage 3, 5, 7, 9; nicht an 1, 2, 4; Speichern/Laden eines ungeöffneten Geschenks;
+  Tipp zahlt genau einmal; Sammelstück-Fall; Ablauf durch die echte Szene.
+
 ## 7. How to play – Pflicht
 
 - Scrollbare Seite mit kurzen Abschnitten: Ziel, Bedienung, jede Regel, Punkte, Spielende, Tipps.
