@@ -242,7 +242,13 @@ Benachrichtigung mit eigenem Icon kam, nächster Tag sofort neu geplant.
   `[reminders] asked=true on_1=true time_1=<nächste halbe Stunde>` per `run-as … files/` schreiben, App
   starten, Home; `dumpsys alarm | grep -A2 DailyReminder` zeigt `origWhen`. Dann `adb root` und
   `cmd alarm set-time <ms>` auf das Fensterende (Zeit + 15 min); `dumpsys notification --noredact | grep
-  -A40 <pkg>` zeigt Titel und Text. Danach `settings put global auto_time 1`.
+  -A40 <pkg>` zeigt Titel und Text. Danach die Uhr zurück: `cmd alarm set-time $(date +%s%3N)` (vom
+  Rechner aus; `settings put global auto_time 1` allein reicht im Emulator nicht, er hat keine Netzzeit).
+- **Varianten** (PETRI, 03.12.2026): Zahlt die Serie schon beim Start des Tagesversuchs (Sterne und Box
+  kommen dort), wird nach dem *Ergebnis* gefragt; wer den Versuch vorher verlässt, auf dem Startscreen.
+  Hat das Einstellungs-Blatt Platz, dürfen die zwei Zeilen als eigene Karte direkt darin stehen statt
+  hinter einem Knopf. Zählt das Spiel Tage als `JJJJMMTT`, für `last_day` in Tage seit 1970 umrechnen
+  (`GameController.epoch_day()`), sonst passt es nie zu Javas `today()` und jede Erinnerung kommt.
 
 ## 7. How to play – Pflicht
 
