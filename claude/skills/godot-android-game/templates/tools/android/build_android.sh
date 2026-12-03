@@ -195,6 +195,13 @@ GodotApp.java, carry onDestroy() over and update its first line"
 		[[ -f "$ACTIVITY_DST" ]] || fail "the build template was not installed (see Godot output above)"
 	fi
 	cp "$ACTIVITY_SRC" "$ACTIVITY_DST"
+	# Daily reminders (skill section 6c), in games that have them: the receiver next to the
+	# activity and its status bar icon; the manifest entries come from addons/daily_reminder
+	if [[ -f "$ROOT/tools/android/DailyReminder.java" ]]; then
+		cp "$ROOT/tools/android/DailyReminder.java" "$ROOT/android/build/src/main/java/com/godot/game/"
+		mkdir -p "$ROOT/android/build/res/drawable-nodpi"
+		cp "$ROOT/tools/android/res/drawable-nodpi/ic_stat_reminder.png" "$ROOT/android/build/res/drawable-nodpi/"
+	fi
 else
 	echo "NOTE: preset \"$PRESET\" uses Godot's prebuilt template, so this ${FORMAT^^} runs Godot's own" \
 		"activity without tools/android/GodotApp.java (fine for quick tests, not for players)"

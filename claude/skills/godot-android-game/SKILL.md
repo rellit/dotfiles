@@ -198,6 +198,52 @@ Islands, PETRI, Shikaku, Cenote; neue Spiele mit Serie ebenso):
 - **Tests**: Geschenktage 3, 5, 7, 9; nicht an 1, 2, 4; Speichern/Laden eines ungeöffneten Geschenks;
   Tipp zahlt genau einmal; Sammelstück-Fall; Ablauf durch die echte Szene.
 
+## 6c. Erinnerungen an die Tagesserie – Pflicht, wo es eine Serie gibt
+
+Seit 03.12.2026 (Tim: „Fragen ob erinnert werden soll. In den Einstellungen bis zu 2 Erinnerungen pro
+Tag einstellbar machen. Gilt auch für alle Spiele, die Tagesstreaks haben“). Vorbild Sky Bridge Islands
+(`scripts/reminders.gd`, `reminder_overlay.gd`), im Emulator (Android 15) geprüft: Alarm geplant,
+Benachrichtigung mit eigenem Icon kam, nächster Tag sofort neu geplant.
+- **Fragen**: einmal (`reminders/asked` in `settings.cfg`), nach einem gelösten Tagesrätsel, nach der
+  Geschenkbox (6b) – „Soll ich dich um HH:MM an das Tagesrätsel erinnern? Nur an Tagen, an denen du es
+  noch nicht gelöst hast.“ NEIN, DANKE / JA, ERINNERE MICH. Vorschlag: jetzt + 30 min auf halbe Stunden
+  gerundet, nachts (vor 9:00, nach 21:30) 18:00. Ja schaltet Erinnerung 1 ein, fragt auf Android 13+
+  die Berechtigung an und zeigt gleich die Einstellungen der Erinnerungen. Wer schon eine hat, wird nie gefragt.
+- **Einstellungen**: Knopf `ERINNERUNGEN · 18:00 + 20:30` bzw. `· AUS` im Einstellungs-Dialog öffnet
+  zwei Zeilen: Schalter „Erinnerung 1/2“ + `<` Uhrzeit `>` (halbstündlich, rund um die Uhr). Standard
+  18:00 und 20:30, beide aus. Sind Benachrichtigungen für die App aus, sagt eine rote Zeile das.
+  Gespeichert im Abschnitt `reminders` (`on_1`, `time_1` in Minuten, …).
+- **Android-Seite** (Vorlagen, unverändert kopieren): `tools/android/DailyReminder.java` (Receiver und
+  statische API in einem, nur Android-SDK, kein androidx), `tools/android/res/drawable-nodpi/ic_stat_reminder.png`
+  (weiße Silhouette 96 px, aus dem eigenen Serien-Icon erzeugen: Alpha > 140, zugeschnitten; dazu
+  `tools/android/res/.gdignore`), `addons/daily_reminder/` (Export-Plugin: Receiver ins
+  `<application>`, `POST_NOTIFICATIONS` + `RECEIVE_BOOT_COMPLETED`; in `[editor_plugins]` aktivieren;
+  ignoriert `.gitignore` `addons/`, dann `addons/*` + `!addons/daily_reminder/`). `build_android.sh`
+  (Vorlage) kopiert Java-Datei und Icon in jeden Gradle-Build, wenn es sie gibt. Ohne Gradle-Build
+  (APK aus Godots fertigem Template) fehlt der Receiver; `reminders.gd` merkt das und plant nichts.
+- **Ablauf**: `scripts/reminders.gd` (Vorlage; spielspezifisch nur die Geschenktag-Abfrage in `apply`)
+  schickt bei jedem Start, nach jedem Tagesrätsel und bei jeder Änderung ein JSON an
+  `DailyReminder.configure(context, json)`: Zeiten, Kanalname, Titel, Texte in der aktuellen Sprache
+  (mit und ohne laufende Serie) und `last_day` (Tagesnummer wie `DailyManager.today()`, zuletzt gelöst).
+  Java speichert es in SharedPreferences und plant je Zeit einen Alarm mit `setWindow` (15 min Fenster –
+  `set()` weit voraus wird um Stunden verschoben, exakte Alarme brauchen eine eigene Berechtigung). Beim
+  Auslösen: nur posten, wenn heute nicht gelöst und Benachrichtigungen erlaubt; Serientext, wenn gestern
+  gelöst wurde; Tipp öffnet die App; beide Zeiten nutzen dieselbe Notification-ID. Danach und nach
+  Neustart, Update, Zeitzonen-/Zeitwechsel plant der Receiver selbst neu.
+- **Texte** (de): Kanal „Tagesrätsel“, Titel „Das Tagesrätsel wartet“, „Halte deine Serie von %d Tagen
+  am Laufen: Das Tagesrätsel ist bereit.“, vor einem Geschenktag „Tag %d deiner Serie bringt eine
+  Überraschungsbox. Das Tagesrätsel ist bereit!“.
+- **Datenschutz/Store**: Die zwei Berechtigungen gehören in die App-Datenschutzerklärung (rellit.de), und
+  „keine Berechtigungen“ fliegt aus dem Store-Eintrag.
+- **Tests**: Zeiten runden/umlaufen, Vorschlag nachts, Speichern/Laden, `apply()` → `last_config`
+  (Zeiten sortiert und ohne Doppel, leer wenn aus), Frage nur einmal, Ja schaltet ein, Knopftext.
+- **Prüfen im Emulator** (nie `force-stop` dazwischen – eine gestoppte App bekommt keine Alarme):
+  Debug-Build installieren, `pm grant <pkg> android.permission.POST_NOTIFICATIONS`, `settings.cfg` mit
+  `[reminders] asked=true on_1=true time_1=<nächste halbe Stunde>` per `run-as … files/` schreiben, App
+  starten, Home; `dumpsys alarm | grep -A2 DailyReminder` zeigt `origWhen`. Dann `adb root` und
+  `cmd alarm set-time <ms>` auf das Fensterende (Zeit + 15 min); `dumpsys notification --noredact | grep
+  -A40 <pkg>` zeigt Titel und Text. Danach `settings put global auto_time 1`.
+
 ## 7. How to play – Pflicht
 
 - Scrollbare Seite mit kurzen Abschnitten: Ziel, Bedienung, jede Regel, Punkte, Spielende, Tipps.
