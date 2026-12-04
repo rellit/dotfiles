@@ -50,8 +50,9 @@ tools/android/play_deploy.py --check --version-code N --version-name X   # nur S
 - **AdMob-App mit dem Store verknüpfen** geht erst, wenn AdMob die veröffentlichte App in seiner Suche findet –
   einige Stunden bis einen Tag nach der Freigabe.
 
-Stand 30.11.2026: Funkatlas und Messwerk sind live; Zenit ist eingereicht (Vordergrunddienst-Video
-`https://www.youtube.com/watch?v=gJeUZo8rsWQ`). AdMob-Verknüpfung für alle drei steht noch aus.
+Stand 04.12.2026: Funkatlas und Messwerk sind seit 30.11. live, Zenit seit 04.12.2026 (Vordergrunddienst-Video
+`https://www.youtube.com/watch?v=gJeUZo8rsWQ`). Messwerk ist seit 1.0.1 mit AdMob verknüpft; für Zenit steht die
+Verknüpfung noch aus, Funkatlas siehe dessen Notizen.
 
 ## Release Notes
 
